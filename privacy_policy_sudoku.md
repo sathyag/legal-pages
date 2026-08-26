@@ -16,7 +16,7 @@ While you do not need to create an account to play, our third-party service prov
 
 * **Device & Usage Identifiers:** Unique Advertising IDs (such as Apple IDFA or Google Advertising ID), IP addresses, operating system version, device model, and language settings.
 * **App Performance Data:** System crash reports, launch times, and performance analytics logs.
-* **Gameplay Statistics (Local):** Your training puzzle times, hints used, and completion stats are saved locally on your device.
+* **Gameplay & Usage Analytics:** Anonymized gameplay events (such as session duration, difficulty levels played, puzzle completion rates, and hints used) and crash reports processed via Google Firebase.
 
 ## 2. Third-Party Services We Use
 
