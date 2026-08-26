@@ -1,9 +1,3 @@
----
-layout: default
-title: Privacy Policy
-breadcrumbs: false
----
-
 # Privacy Policy for Sudoku Trainer
 **Effective Date:** August 25, 2026
 
