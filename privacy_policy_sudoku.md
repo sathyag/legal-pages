@@ -1,54 +1,68 @@
-# Privacy Policy for Sudoku Trainer
-**Effective Date:** August 25, 2026
+---
+layout: default
+title: Privacy Policy - Sudoku Trainer & SudokuTurf
+breadcrumbs: false
+---
 
-Welcome to **Sudoku Trainer**. Your privacy is important to us. This Privacy Policy explains how information is collected, used, and disclosed when you use our mobile application ("App").
+# Privacy Policy for Sudoku Trainer & SudokuTurf
+**Effective Date:** December 9, 2026
+
+Welcome to **Sudoku Trainer** and **SudokuTurf** (`sudokuturf.com`). Your privacy is important to us. This Privacy Policy explains how information is collected, used, and disclosed when you use our mobile application ("App") and our website ("Site").
 
 ---
 
 ### Key Summary
-> Sudoku Trainer is designed with privacy in mind. While your core game progress and puzzle stats remain stored locally on your device, we utilize trusted third-party services—including **Google AdMob** for advertisements and **Google Firebase** for analytics and performance tracking—which may collect limited device identifiers.
+> Sudoku Trainer and SudokuTurf are designed with privacy in mind. Your active game boards, local drill preferences, and offline progress remain stored locally on your device or browser. We utilize trusted third-party services—including **Google AdMob** for advertisements, **Google Firebase** for app analytics and crash reporting, and **Google Play Billing** for optional in-app purchases—which process limited technical and usage identifiers.
 
 ---
 
-## 1. Information We Collect Automatically
+## 1. Information We Collect
 
-While you do not need to create an account to play, our third-party service providers automatically collect certain device and usage technical data:
+### Local Device & Browser Data
+Your active Sudoku grids, offline game progress, drill preferences, and UI settings (such as theme or sound options) are stored strictly locally on your mobile device or via standard browser storage (`localStorage`) on `sudokuturf.com`. This local gameplay data is never uploaded to our own servers.
 
-* **Device & Usage Identifiers:** Unique Advertising IDs (such as Apple IDFA or Google Advertising ID), IP addresses, operating system version, device model, and language settings.
-* **App Performance Data:** System crash reports, launch times, and performance analytics logs.
-* **Gameplay & Usage Analytics:** Anonymized gameplay events (such as session duration, difficulty levels played, puzzle completion rates, and hints used) and crash reports processed via Google Firebase.
+### Information Collected Automatically via Third-Party Services
+While you do not need to create an account to use the App or Site, our third-party service providers automatically process certain technical and usage metrics:
+
+* **Device & Technical Identifiers:** Unique Advertising IDs (such as Google Advertising ID or Apple IDFA), IP addresses, browser type, operating system version, device model, and language settings.
+* **Gameplay & Usage Analytics:** Anonymized gameplay events (such as session duration, drill types, puzzle completion rates, solve times, and hints used) processed via Google Firebase.
+* **App Performance & Diagnostics:** System crash logs, stack traces, launch times, and performance diagnostics used to maintain stability.
 
 ## 2. Third-Party Services We Use
 
-We integrate the following third-party services to deliver ads, understand app usage, and improve user experience:
+We integrate the following third-party services to deliver advertisements, analyze performance, and process optional purchases:
 
-* **Google AdMob:** Used to display advertisements within the App. AdMob may collect and process device identifiers, location data (coarse/IP-based), and ad interaction data to serve personalized or non-personalized ads according to your device privacy settings.
-  * *Privacy Policy:* [Google AdMob Privacy Policy](https://policies.google.com/privacy)
-* **Google Firebase (Analytics & Crashlytics):** Used to gather anonymous statistics on app usage and track app stability/crashes. Firebase collects data such as active users, session duration, device models, and crash logs to help us debug issues and optimize app performance.
+* **Google AdMob:** Used to display advertisements within the App. AdMob may collect and process device identifiers, coarse IP-based location data, and ad interaction metrics to serve personalized or non-personalized ads according to your regional consent choices and device settings.
+  * *Privacy Policy:* [Google Privacy & Terms](https://policies.google.com/privacy)
+* **Google Firebase (Analytics & Crashlytics):** Used to gather anonymized usage statistics and monitor app stability. Firebase collects aggregated metrics such as active sessions, gameplay event counts, device models, and crash reports to help us debug errors and improve user experience.
   * *Privacy Policy:* [Google Firebase Privacy & Security](https://firebase.google.com/support/privacy)
+* **Google Play Billing (Optional In-App Purchases & Subscriptions):** When you choose to purchase premium features or subscriptions within the App, payment processing and billing history are handled securely by Google Play. We do not receive or store your credit card or banking details.
+  * *Privacy Policy:* [Google Payments Privacy Notice](https://payments.google.com/payments/apis-secure/get_legal_document?ldo=0&ldt=privacynotice)
 
-## 3. Advertising and Personalized Ads Choices
+## 3. Advertising & Privacy Choices
 
-You can opt out of personalized advertising or reset your device's advertising identifier directly via your device settings:
-* **iOS:** Go to *Settings > Privacy & Security > Tracking* to disable tracking requests or disable target ads under *Apple Advertising*.
+You can control personalized advertising or reset your advertising identifier at any time:
+
 * **Android:** Go to *Settings > Privacy (or Google) > Ads* and select *Delete advertising ID* or opt out of personalized ads.
+* **iOS:** Go to *Settings > Privacy & Security > Tracking* to disable cross-app tracking, or adjust ad preferences under *Apple Advertising*.
+* **Web Browsers:** You can clear cookies and `localStorage` data at any time through your browser's privacy settings.
 
 ## 4. Children's Privacy
 
-Sudoku Trainer is not intended to collect personal data from children under the age of 13 (or 16 depending on jurisdiction). If you are a parent or guardian and believe your child has provided us or our service providers with personal data, please contact us so we can take appropriate measures.
+Sudoku Trainer and SudokuTurf are not directed toward children under the age of 13 (or 16 where required by local law), and we do not knowingly collect personal information from children. If you are a parent or guardian and believe your child has provided personal data through our services, please contact us so we can address it promptly.
 
 ## 5. Data Retention & Control
 
-* **Local Data:** You can reset your local game progress at any time via the in-app settings or by uninstalling the application.
-* **Third-Party Data:** Data collected by AdMob and Firebase is managed in accordance with Google's data retention policies.
+* **Local Data:** You can clear your local progress at any time via in-app settings, by clearing your browser cache, or by uninstalling the App.
+* **Third-Party Data:** Analytics, crash diagnostics, advertising identifiers, and purchase records processed by Google are retained in accordance with Google's standard data retention policies.
 
 ## 6. Changes to This Privacy Policy
 
-We may update this Privacy Policy periodically. Updates will be published directly to this URL with a revised "Effective Date".
+We may update this Privacy Policy periodically as we add new features or platforms. Any updates will be published directly to this URL with a revised "Effective Date."
 
 ## 7. Contact Us
 
-If you have questions or concerns regarding this Privacy Policy, please reach out to us:
+If you have questions or requests regarding this Privacy Policy, please contact us:
 
-* **Email:** support@example.com
-* **GitHub Repository:** [Sudoku Trainer Repository](https://github.com/)
+* **Email:** support@sudokuturf.com
+* **Website:** [https://sudokuturf.com](https://sudokuturf.com)
