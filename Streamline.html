@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Home</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg: #f4f6f5;
+      --surface: #ffffff;
+      --surface-muted: #eef2f0;
+      --ink: #13201b;
+      --muted: #5c6d66;
+      --border: #dfe6e2;
+      --accent: #0f766e;
+      --accent-dark: #115e59;
+      --accent-soft: #e6f4f1;
+      --danger: #b91c1c;
+      --danger-soft: #fef2f2;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+
+    @keyframes slideUp {
+      from {
+        transform: translateY(100%);
+        opacity: 0.75;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    .sheet-anim {
+      animation: slideUp 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .item-card {
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: pan-y;
+    }
+
+    .item-card.completed {
+      opacity: 0.6;
+      background: var(--surface-muted);
+    }
+
+    .item-card.completed .item-title {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Heatmap cells */
+    .heat-cell {
+      aspect-ratio: 1 / 1;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(19, 32, 27, 0.06);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .heat-cell:active {
+      transform: scale(0.95);
+    }
+    .heat-0 { background: #eef2f0; color: #5c6d66; }
+    .heat-1 { background: #ccf2ec; color: #115e59; }
+    .heat-2 { background: #7dd9cb; color: #0b4642; }
+    .heat-3 { background: #26a694; color: #ffffff; }
+    .heat-4 { background: #0f766e; color: #ffffff; }
+  </style>
+</head>
+<body class="flex justify-center">
+  <div class="w-full max-w-[440px] min-h-screen bg-[#f4f6f5] flex flex-col relative border-x border-[#dfe6e2]">
+    <!-- Sticky App Bar -->
+    <header class="sticky top-0 z-30 bg-[#f4f6f5]/95 backdrop-blur-md border-b border-[#dfe6e2] px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <button
+          id="backHomeBtn"
+          type="button"
+          class="hidden items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white border border-[#dfe6e2] text-xs font-bold text-[#13201b] hover:bg-[#e6f4f1] transition shrink-0"
+        >
+          ← Home
+        </button>
+        <h1 id="appBarTitle" class="text-xl font-extrabold tracking-tight text-[#13201b] m-0 truncate">Home</h1>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button
+          id="openPreviousBtn"
+          type="button"
+          class="px-3 py-2 rounded-xl bg-white border border-[#dfe6e2] text-xs font-bold text-[#13201b] hover:bg-[#e6f4f1] transition shadow-sm"
+        >
+          Previous
+        </button>
+        <button
+          id="openProfileBtn"
+          type="button"
+          aria-label="Profile and totals"
+          class="w-10 h-10 rounded-xl bg-white border border-[#dfe6e2] text-[#13201b] flex items-center justify-center shadow-sm hover:bg-[#e6f4f1] transition"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6.75a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.5 20.118a7.5 7.5 0 0115 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- HOME SCREEN -->
+    <main id="homeScreen" class="flex-1 px-4 pt-4 pb-28 space-y-5">
+      <!-- Hero Summary Card (No frequency chips inside) -->
+      <section
+        aria-label="Monthly summary"
+        class="rounded-3xl p-5 text-white shadow-lg"
+        style="background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%);"
+      >
+        <div id="monthLabel" class="text-xs font-semibold uppercase tracking-wider text-teal-100 mb-1"></div>
+        <div id="heroTotal" class="text-3xl font-extrabold tracking-tight tabular-nums mb-4">₹0</div>
+
+        <div class="grid grid-cols-2 gap-3 mb-4">
+          <div class="rounded-2xl bg-white/15 px-3.5 py-2.5 border border-white/15">
+            <div class="text-[11px] font-semibold uppercase tracking-wide text-teal-100">Completed</div>
+            <div id="heroCompleted" class="text-base font-extrabold tabular-nums mt-0.5">₹0</div>
+          </div>
+          <div class="rounded-2xl bg-white/15 px-3.5 py-2.5 border border-white/15">
+            <div class="text-[11px] font-semibold uppercase tracking-wide text-teal-100">Pending</div>
+            <div id="heroPending" class="text-base font-extrabold tabular-nums mt-0.5">₹0</div>
+          </div>
+        </div>
+
+        <div class="w-full h-2 rounded-full bg-black/20 overflow-hidden">
+          <div id="progressFill" class="h-full bg-white rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </section>
+
+      <!-- Pending Section -->
+      <section class="space-y-2.5">
+        <div class="flex items-center justify-between px-1">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-[#5c6d66]">Pending</h2>
+          <span id="pendingCount" class="text-xs font-semibold text-[#5c6d66]">0</span>
+        </div>
+        <div id="pendingList" class="space-y-2.5"></div>
+      </section>
+
+      <!-- Completed Section (Bottom & Recessed) -->
+      <section id="completedSection" class="hidden space-y-2.5 pt-2 border-t border-[#dfe6e2]">
+        <div class="flex items-center justify-between px-1">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-[#5c6d66]">Completed</h2>
+          <span id="completedCount" class="text-xs font-semibold text-[#5c6d66]">0</span>
+        </div>
+        <div id="completedList" class="space-y-2.5"></div>
+      </section>
+    </main>
+
+    <!-- CHILD PREVIOUS / HISTORY SCREEN -->
+    <main id="historyScreen" class="hidden flex-1 px-4 pt-4 pb-10 space-y-4">
+      <!-- Month Tabs -->
+      <nav id="monthTabs" aria-label="Historical months" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></nav>
+
+      <!-- Month Snapshot Summary -->
+      <section class="rounded-3xl bg-white border border-[#dfe6e2] p-4 shadow-sm">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <div id="historyMonthHeading" class="text-base font-extrabold text-[#13201b]"></div>
+            <div id="historySubStats" class="text-xs text-[#5c6d66] mt-0.5"></div>
+          </div>
+          <div id="historyPaidTotal" class="text-xl font-extrabold text-[#0f766e] tabular-nums">₹0</div>
+        </div>
+      </section>
+
+      <!-- Heat Map Calendar -->
+      <section class="rounded-3xl bg-white border border-[#dfe6e2] p-4 shadow-sm space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-[#5c6d66]">Payment Heat Map</h2>
+          <div class="flex items-center gap-1 text-[10px] font-semibold text-[#5c6d66]">
+            <span>Less</span>
+            <span class="w-3 h-3 rounded heat-0 inline-block"></span>
+            <span class="w-3 h-3 rounded heat-1 inline-block"></span>
+            <span class="w-3 h-3 rounded heat-2 inline-block"></span>
+            <span class="w-3 h-3 rounded heat-3 inline-block"></span>
+            <span class="w-3 h-3 rounded heat-4 inline-block"></span>
+            <span>More</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-7 gap-1.5 text-center text-[11px] font-bold text-[#5c6d66]">
+          <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+        </div>
+        <div id="heatmapGrid" class="grid grid-cols-7 gap-1.5"></div>
+
+        <!-- Selected Day Breakdown -->
+        <div id="dayBreakdown" class="rounded-2xl bg-[#f4f6f5] border border-[#dfe6e2] p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <span id="dayBreakdownTitle" class="text-xs font-bold text-[#13201b]">Tap a day to inspect</span>
+            <span id="dayBreakdownTotal" class="text-xs font-extrabold text-[#0f766e] tabular-nums">₹0</span>
+          </div>
+          <div id="dayBreakdownItems" class="space-y-1.5 text-xs text-[#5c6d66]">
+            <div>No day selected yet.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Month Ledger List -->
+      <section class="space-y-2.5">
+        <div class="flex items-center justify-between px-1">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-[#5c6d66]">Month Ledger</h2>
+          <span id="historyLedgerCount" class="text-xs font-semibold text-[#5c6d66]">0</span>
+        </div>
+        <div id="historyLedgerList" class="space-y-2.5"></div>
+      </section>
+    </main>
+
+    <!-- Floating Add Button (Home only) -->
+    <button
+      id="openAddBtn"
+      type="button"
+      class="fixed bottom-5 right-5 sm:right-[calc(50%-200px)] z-30 px-5 py-3.5 rounded-full bg-[#0f766e] hover:bg-[#115e59] active:scale-95 text-white font-bold text-sm shadow-xl transition"
+    >
+      + Add Item
+    </button>
+
+    <!-- Toast -->
+    <div
+      id="toast"
+      class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-[80] bg-[#13201b] text-white text-xs font-semibold px-4 py-2 rounded-full shadow-lg pointer-events-none"
+    ></div>
+
+    <!-- Ellipsis / Long-Press Action Menu -->
+    <div id="itemMenu" class="hidden fixed z-[60] bg-white border border-[#dfe6e2] rounded-xl shadow-xl p-1.5 min-w-[148px] flex flex-col">
+      <button id="menuEditBtn" type="button" class="text-left px-3 py-2.5 rounded-lg text-sm font-semibold text-[#13201b] hover:bg-[#eef2f0]">
+        Edit
+      </button>
+      <button id="menuDeleteBtn" type="button" class="text-left px-3 py-2.5 rounded-lg text-sm font-semibold text-[#b91c1c] hover:bg-[#fef2f2]">
+        Delete
+      </button>
+    </div>
+
+    <!-- Completion Confirmation + Optional Notes Bottom Sheet -->
+    <div id="confirmBackdrop" class="hidden fixed inset-0 z-50 bg-[#13201b]/45 backdrop-blur-[1px] flex items-end justify-center">
+      <div class="w-full max-w-[440px] bg-white rounded-t-3xl p-5 shadow-2xl sheet-anim space-y-4">
+        <div class="w-10 h-1 bg-[#dfe6e2] rounded-full mx-auto"></div>
+        <h3 id="confirmTitle" class="text-base font-extrabold text-[#13201b]">Mark as completed?</h3>
+        <div>
+          <label for="completionNoteInput" class="block text-xs font-semibold text-[#5c6d66] mb-1.5">
+            Optional note (e.g., GPay ref, maid leaves, remarks)
+          </label>
+          <textarea
+            id="completionNoteInput"
+            rows="2"
+            placeholder="Add a note..."
+            class="w-full rounded-xl border border-[#dfe6e2] bg-[#f4f6f5] px-3 py-2.5 text-sm text-[#13201b] focus:bg-white focus:border-[#0f766e] outline-none"
+          ></textarea>
+        </div>
+        <div class="flex gap-2.5">
+          <button id="cancelConfirmBtn" type="button" class="flex-1 py-3 rounded-xl bg-[#eef2f0] text-[#13201b] font-bold text-sm">
+            Cancel
+          </button>
+          <button id="submitConfirmBtn" type="button" class="flex-1 py-3 rounded-xl bg-[#0f766e] text-white font-bold text-sm">
+            Confirm
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Add / Edit Bottom Sheet -->
+    <div id="formBackdrop" class="hidden fixed inset-0 z-50 bg-[#13201b]/45 backdrop-blur-[1px] flex items-end justify-center">
+      <div class="w-full max-w-[440px] max-h-[88vh] overflow-y-auto bg-white rounded-t-3xl p-5 shadow-2xl sheet-anim space-y-4">
+        <div class="w-10 h-1 bg-[#dfe6e2] rounded-full mx-auto"></div>
+        <div class="flex items-center justify-between">
+          <h3 id="formTitle" class="text-base font-extrabold text-[#13201b]">Add Item</h3>
+          <button id="closeFormBtn" type="button" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-[#eef2f0] text-[#5c6d66]">
+            Close
+          </button>
+        </div>
+
+        <div id="presetContainer" class="flex flex-wrap gap-1.5"></div>
+
+        <form id="itemForm" class="space-y-3">
+          <input type="hidden" id="itemIdInput" />
+          <div>
+            <label for="titleInput" class="block text-xs font-semibold text-[#5c6d66] mb-1">Title</label>
+            <input id="titleInput" type="text" required placeholder="e.g., Maid Salary, Rent, Milk"
+              class="w-full rounded-xl border border-[#dfe6e2] bg-[#f4f6f5] px-3 py-2.5 text-sm focus:bg-white focus:border-[#0f766e] outline-none" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label for="amountInput" class="block text-xs font-semibold text-[#5c6d66] mb-1">Amount (₹)</label>
+              <input id="amountInput" type="number" min="0" step="1" required placeholder="0"
+                class="w-full rounded-xl border border-[#dfe6e2] bg-[#f4f6f5] px-3 py-2.5 text-sm focus:bg-white focus:border-[#0f766e] outline-none" />
+            </div>
+            <div>
+              <label for="frequencyInput" class="block text-xs font-semibold text-[#5c6d66] mb-1">Frequency</label>
+              <select id="frequencyInput"
+                class="w-full rounded-xl border border-[#dfe6e2] bg-[#f4f6f5] px-3 py-2.5 text-sm focus:bg-white focus:border-[#0f766e] outline-none">
+                <option value="Monthly">Monthly</option>
+                <option value="Quarterly">Quarterly</option>
+                <option value="Yearly">Yearly</option>
+                <option value="One-Time">One-Time</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label for="dueInput" class="block text-xs font-semibold text-[#5c6d66] mb-1">Due day / note</label>
+            <input id="dueInput" type="text" placeholder="e.g., 5th of month, Every 6 months"
+              class="w-full rounded-xl border border-[#dfe6e2] bg-[#f4f6f5] px-3 py-2.5 text-sm focus:bg-white focus:border-[#0f766e] outline-none" />
+          </div>
+
+          <div class="flex gap-2.5 pt-1">
+            <button type="button" id="cancelFormBtn" class="flex-1 py-3 rounded-xl bg-[#eef2f0] text-[#13201b] font-bold text-sm">
+              Cancel
+            </button>
+            <button type="submit" class="flex-1 py-3 rounded-xl bg-[#0f766e] text-white font-bold text-sm">
+              Save
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Profile Bottom Sheet -->
+    <div id="profileBackdrop" class="hidden fixed inset-0 z-50 bg-[#13201b]/45 backdrop-blur-[1px] flex items-end justify-center">
+      <div class="w-full max-w-[440px] max-h-[85vh] overflow-y-auto bg-white rounded-t-3xl p-5 shadow-2xl sheet-anim space-y-4">
+        <div class="w-10 h-1 bg-[#dfe6e2] rounded-full mx-auto"></div>
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-extrabold text-[#13201b]">Totals by Frequency</h3>
+          <button id="closeProfileBtn" type="button" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-[#eef2f0] text-[#5c6d66]">
+            Done
+          </button>
+        </div>
+
+        <div id="freqTotals" class="divide-y divide-[#dfe6e2] rounded-2xl border border-[#dfe6e2] bg-[#f4f6f5]/60 px-3.5"></div>
+
+        <div id="storageStatusText" class="text-[11px] font-medium text-[#5c6d66]"></div>
+
+        <div class="flex gap-2.5">
+          <button id="resetDefaultsBtn" type="button" class="flex-1 py-3 rounded-xl bg-[#fef2f2] text-[#b91c1c] font-bold text-sm">
+            Reset Defaults
+          </button>
+          <button id="closeProfileBtnBottom" type="button" class="flex-1 py-3 rounded-xl bg-[#eef2f0] text-[#13201b] font-bold text-sm">
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "home_cycles_v1";
+    const FREQUENCIES = ["Monthly", "Quarterly", "Yearly", "One-Time"];
+
+    const PRESETS = [
+      { title: "Car Cleaning", amount: 800, frequency: "Monthly", due: "Sunday" },
+      { title: "Water Can Refill", amount: 500, frequency: "Monthly", due: "As needed" },
+      { title: "LPG Cylinder", amount: 900, frequency: "One-Time", due: "Refill booking" },
+      { title: "RO Service", amount: 1200, frequency: "Quarterly", due: "Every 6 months" },
+      { title: "Pest Control", amount: 1800, frequency: "Quarterly", due: "Every 6 months" },
+      { title: "Deep Cleaning", amount: 3500, frequency: "Yearly", due: "Annual" },
+      { title: "Milk Subscription", amount: 2100, frequency: "Monthly", due: "1st" },
+      { title: "Maid Salary", amount: 4500, frequency: "Monthly", due: "1st" },
+      { title: "Tuition Fees", amount: 3500, frequency: "Monthly", due: "10th" },
+      { title: "House Rent", amount: 28000, frequency: "Monthly", due: "5th" },
+      { title: "Apartment Maintenance", amount: 4200, frequency: "Monthly", due: "7th" },
+      { title: "Newspaper", amount: 350, frequency: "Monthly", due: "1st" }
+    ];
+
+    const DEFAULT_ITEMS = [
+      { id: "1", title: "House Rent", amount: 28000, frequency: "Monthly", due: "5th", done: false, note: "", paidDay: null },
+      { id: "2", title: "Maid Salary", amount: 4500, frequency: "Monthly", due: "1st", done: false, note: "", paidDay: null },
+      { id: "3", title: "Milk Subscription", amount: 2100, frequency: "Monthly", due: "1st", done: false, note: "", paidDay: null },
+      { id: "4", title: "Tuition Fees", amount: 3500, frequency: "Monthly", due: "10th", done: false, note: "", paidDay: null },
+      { id: "5", title: "Apartment Maintenance", amount: 4200, frequency: "Monthly", due: "7th", done: false, note: "", paidDay: null }
+    ];
+
+    function getCycleKey(offsetMonths = 0) {
+      const now = new Date();
+      const d = new Date(now.getFullYear(), now.getMonth() + offsetMonths, 1);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      return `${y}-${m}`;
+    }
+
+    function formatMonthLabel(ym) {
+      const [y, m] = ym.split("-").map(Number);
+      return new Date(y, m - 1, 1).toLocaleDateString("en-IN", { month: "long", year: "numeric" });
+    }
+
+    function buildSeededCycles() {
+      const keys = [-5, -4, -3, -2, -1, 0].map(getCycleKey);
+      const currentKey = keys[keys.length - 1];
+      const cycles = {};
+
+      keys.forEach((key, idx) => {
+        if (key === currentKey) {
+          cycles[key] = DEFAULT_ITEMS.map((item) => ({ ...item }));
+          return;
+        }
+        const dayShift = (idx % 3);
+        cycles[key] = [
+          { id: `${key}-1`, title: "House Rent", amount: 28000, frequency: "Monthly", due: "5th", done: true, note: "GPay auto", paidDay: 5 },
+          { id: `${key}-2`, title: "Maid Salary", amount: 4500, frequency: "Monthly", due: "1st", done: true, note: idx === 1 ? "1 leave adjusted" : "UPI", paidDay: 1 + dayShift },
+          { id: `${key}-3`, title: "Milk Subscription", amount: 2100, frequency: "Monthly", due: "1st", done: true, note: "Aavin card", paidDay: 2 },
+          { id: `${key}-4`, title: "Apartment Maintenance", amount: 4200, frequency: "Monthly", due: "7th", done: true, note: "Association portal", paidDay: 7 + dayShift },
+          { id: `${key}-5`, title: "Tuition Fees", amount: 3500, frequency: "Monthly", due: "10th", done: true, note: "Paid", paidDay: 10 },
+          { id: `${key}-6`, title: "Car Cleaning", amount: 800, frequency: "Monthly", due: "Sunday", done: true, note: "4 washes", paidDay: 14 + dayShift },
+          ...(idx % 2 === 0
+            ? [{ id: `${key}-7`, title: "RO Service", amount: 1200, frequency: "Quarterly", due: "Filter check", done: true, note: "Sediment replaced", paidDay: 21 }]
+            : [{ id: `${key}-8`, title: "LPG Cylinder", amount: 900, frequency: "One-Time", due: "Refill", done: true, note: "Delivered", paidDay: 18 }])
+        ];
+      });
+
+      return cycles;
+    }
+
+    let memoryStore = null;
+    let storageAvailable = true;
+
+    function loadCycles() {
+      const currentKey = getCycleKey(0);
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") {
+            if (!Array.isArray(parsed[currentKey])) {
+              parsed[currentKey] = DEFAULT_ITEMS.map((item) => ({ ...item }));
+            }
+            return parsed;
+          }
+        }
+      } catch (_) {
+        storageAvailable = false;
+        if (memoryStore && typeof memoryStore === "object") return memoryStore;
+      }
+      return buildSeededCycles();
+    }
+
+    function saveCycles(data) {
+      memoryStore = JSON.parse(JSON.stringify(data));
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        storageAvailable = true;
+      } catch (_) {
+        storageAvailable = false;
+      }
+    }
+
+    let cycles = loadCycles();
+    const currentKey = getCycleKey(0);
+    let activeView = "home"; // "home" | "history"
+    let activeHistoryMonth = getCycleKey(-1);
+    let selectedHeatDay = null;
+    let pendingToggleId = null;
+    let menuTargetId = null;
+
+    const fmtINR = (n) => "₹" + Number(n || 0).toLocaleString("en-IN");
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => el.classList.add("hidden"), 1800);
+    }
+
+    function getCurrentItems() {
+      if (!Array.isArray(cycles[currentKey])) {
+        cycles[currentKey] = DEFAULT_ITEMS.map((item) => ({ ...item }));
+      }
+      return cycles[currentKey];
+    }
+
+    function setView(view) {
+      activeView = view;
+      const homeScreen = document.getElementById("homeScreen");
+      const historyScreen = document.getElementById("historyScreen");
+      const backHomeBtn = document.getElementById("backHomeBtn");
+      const openPreviousBtn = document.getElementById("openPreviousBtn");
+      const openAddBtn = document.getElementById("openAddBtn");
+      const appBarTitle = document.getElementById("appBarTitle");
+
+      if (view === "history") {
+        homeScreen.classList.add("hidden");
+        historyScreen.classList.remove("hidden");
+        backHomeBtn.classList.remove("hidden");
+        backHomeBtn.classList.add("flex");
+        openPreviousBtn.classList.add("hidden");
+        openAddBtn.classList.add("hidden");
+        appBarTitle.textContent = "Previous";
+        renderHistory();
+      } else {
+        historyScreen.classList.add("hidden");
+        homeScreen.classList.remove("hidden");
+        backHomeBtn.classList.add("hidden");
+        backHomeBtn.classList.remove("flex");
+        openPreviousBtn.classList.remove("hidden");
+        openAddBtn.classList.remove("hidden");
+        appBarTitle.textContent = "Home";
+        renderHome();
+      }
+    }
+
+    function renderSummary(items) {
+      const total = items.reduce((sum, i) => sum + Number(i.amount || 0), 0);
+      const completed = items.filter((i) => i.done).reduce((sum, i) => sum + Number(i.amount || 0), 0);
+      const pending = Math.max(0, total - completed);
+      const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+      document.getElementById("heroTotal").textContent = fmtINR(total);
+      document.getElementById("heroCompleted").textContent = fmtINR(completed);
+      document.getElementById("heroPending").textContent = fmtINR(pending);
+      document.getElementById("progressFill").style.width = `${pct}%`;
+    }
+
+    function createCard(item) {
+      const card = document.createElement("article");
+      card.className = `item-card rounded-2xl border border-[#dfe6e2] bg-white p-3.5 shadow-sm flex items-start gap-3 transition ${item.done ? "completed" : ""}`;
+
+      const checkBtn = document.createElement("button");
+      checkBtn.type = "button";
+      checkBtn.className = `mt-0.5 w-6 h-6 rounded-lg border-2 flex items-center justify-center shrink-0 text-xs font-extrabold transition ${
+        item.done
+          ? "bg-[#0f766e] border-[#0f766e] text-white"
+          : "border-[#0f766e] bg-white text-transparent hover:bg-[#e6f4f1]"
+      }`;
+      checkBtn.textContent = "✓";
+      checkBtn.setAttribute("aria-label", item.done ? `Reopen ${item.title}` : `Complete ${item.title}`);
+      checkBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openConfirmSheet(item);
+      });
+
+      const body = document.createElement("div");
+      body.className = "flex-1 min-w-0";
+      body.innerHTML = `
+        <div class="flex items-start justify-between gap-2">
+          <h3 class="item-title text-base font-extrabold text-[#13201b] leading-snug">${escapeHtml(item.title)}</h3>
+          <span class="text-base font-extrabold text-[#13201b] tabular-nums shrink-0">${fmtINR(item.amount)}</span>
+        </div>
+        <div class="text-xs text-[#5c6d66] mt-1">
+          ${escapeHtml(item.frequency || "Monthly")}${item.due ? ` · ${escapeHtml(item.due)}` : ""}
+        </div>
+        ${item.note ? `<div class="mt-1.5 inline-block text-xs font-medium text-[#115e59] bg-[#e6f4f1] px-2.5 py-1 rounded-lg">${escapeHtml(item.note)}</div>` : ""}
+      `;
+
+      const moreBtn = document.createElement("button");
+      moreBtn.type = "button";
+      moreBtn.className = "w-8 h-8 rounded-lg text-[#5c6d66] hover:bg-[#eef2f0] flex items-center justify-center shrink-0 text-lg leading-none";
+      moreBtn.textContent = "⋮";
+      moreBtn.setAttribute("aria-label", `Actions for ${item.title}`);
+      moreBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openMenu(item.id, e.currentTarget.getBoundingClientRect());
+      });
+
+      // 550ms long-press
+      let pressTimer = null;
+      const startPress = (e) => {
+        if (e.target.closest("button")) return;
+        clearTimeout(pressTimer);
+        pressTimer = setTimeout(() => {
+          const rect = card.getBoundingClientRect();
+          openMenu(item.id, { right: rect.right - 12, bottom: rect.top + 48 });
+        }, 550);
+      };
+      const cancelPress = () => clearTimeout(pressTimer);
+      card.addEventListener("pointerdown", startPress);
+      card.addEventListener("pointerup", cancelPress);
+      card.addEventListener("pointerleave", cancelPress);
+      card.addEventListener("pointercancel", cancelPress);
+
+      card.append(checkBtn, body, moreBtn);
+      return card;
+    }
+
+    function renderHome() {
+      document.getElementById("monthLabel").textContent = formatMonthLabel(currentKey);
+      const items = getCurrentItems();
+      renderSummary(items);
+
+      const pendingItems = items.filter((i) => !i.done);
+      const completedItems = items.filter((i) => i.done);
+
+      const pendingList = document.getElementById("pendingList");
+      const completedList = document.getElementById("completedList");
+      const completedSection = document.getElementById("completedSection");
+
+      document.getElementById("pendingCount").textContent = String(pendingItems.length);
+      document.getElementById("completedCount").textContent = String(completedItems.length);
+
+      pendingList.innerHTML = "";
+      if (!pendingItems.length) {
+        pendingList.innerHTML = `<div class="rounded-2xl border border-dashed border-[#dfe6e2] bg-white p-6 text-center text-sm text-[#5c6d66]">All items completed for this month.</div>`;
+      } else {
+        pendingItems.forEach((item) => pendingList.appendChild(createCard(item)));
+      }
+
+      completedList.innerHTML = "";
+      if (!completedItems.length) {
+        completedSection.classList.add("hidden");
+      } else {
+        completedSection.classList.remove("hidden");
+        completedItems.forEach((item) => completedList.appendChild(createCard(item)));
+      }
+    }
+
+    // HISTORY / HEATMAP SCREEN
+    function getAvailableMonthKeys() {
+      const keys = Object.keys(cycles).sort();
+      if (!keys.includes(currentKey)) keys.push(currentKey);
+      return keys;
+    }
+
+    function renderHistory() {
+      const keys = getAvailableMonthKeys();
+      if (!keys.includes(activeHistoryMonth)) {
+        activeHistoryMonth = keys[keys.length - 1];
+      }
+
+      const tabsEl = document.getElementById("monthTabs");
+      tabsEl.innerHTML = "";
+      keys.forEach((ym) => {
+        const [y, m] = ym.split("-").map(Number);
+        const shortLabel = new Date(y, m - 1, 1).toLocaleDateString("en-IN", { month: "short", year: "2-digit" });
+        const btn = document.createElement("button");
+        btn.type = "button";
+        const isActive = ym === activeHistoryMonth;
+        btn.className = `px-3.5 py-2 rounded-full text-xs font-bold shrink-0 border transition ${
+          isActive
+            ? "bg-[#0f766e] text-white border-[#0f766e]"
+            : "bg-white text-[#13201b] border-[#dfe6e2] hover:bg-[#e6f4f1]"
+        }`;
+        btn.textContent = ym === currentKey ? `${shortLabel} · Now` : shortLabel;
+        btn.addEventListener("click", () => {
+          activeHistoryMonth = ym;
+          selectedHeatDay = null;
+          renderHistory();
+        });
+        tabsEl.appendChild(btn);
+      });
+
+      const items = cycles[activeHistoryMonth] || [];
+      const completed = items.filter((i) => i.done);
+      const paidTotal = completed.reduce((s, i) => s + Number(i.amount || 0), 0);
+
+      document.getElementById("historyMonthHeading").textContent = formatMonthLabel(activeHistoryMonth);
+      document.getElementById("historySubStats").textContent = `${completed.length} of ${items.length} completed`;
+      document.getElementById("historyPaidTotal").textContent = fmtINR(paidTotal);
+
+      // Build day map
+      const [year, month] = activeHistoryMonth.split("-").map(Number);
+      const daysInMonth = new Date(year, month, 0).getDate();
+      const firstWeekday = new Date(year, month - 1, 1).getDay();
+
+      const dayBuckets = {};
+      completed.forEach((item) => {
+        const rawDay = Number(item.paidDay);
+        const day = rawDay >= 1 && rawDay <= daysInMonth ? rawDay : 1;
+        if (!dayBuckets[day]) dayBuckets[day] = { total: 0, entries: [] };
+        dayBuckets[day].total += Number(item.amount || 0);
+        dayBuckets[day].entries.push(item);
+      });
+
+      const maxDayTotal = Math.max(1, ...Object.values(dayBuckets).map((b) => b.total));
+
+      const grid = document.getElementById("heatmapGrid");
+      grid.innerHTML = "";
+
+      for (let i = 0; i < firstWeekday; i++) {
+        const spacer = document.createElement("div");
+        grid.appendChild(spacer);
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const bucket = dayBuckets[day];
+        const amt = bucket ? bucket.total : 0;
+        let level = 0;
+        if (amt > 0) {
+          const ratio = amt / maxDayTotal;
+          if (ratio <= 0.15) level = 1;
+          else if (ratio <= 0.38) level = 2;
+          else if (ratio <= 0.7) level = 3;
+          else level = 4;
+        }
+
+        const cell = document.createElement("button");
+        cell.type = "button";
+        const isSelected = selectedHeatDay === day;
+        cell.className = `heat-cell heat-${level} ${isSelected ? "ring-2 ring-[#13201b]" : ""}`;
+        cell.innerHTML = `<span class="text-[11px] font-bold leading-none">${day}</span>`;
+        cell.title = amt > 0 ? `Day ${day}: ${fmtINR(amt)}` : `Day ${day}: ₹0`;
+        cell.addEventListener("click", () => {
+          selectedHeatDay = day;
+          renderHistory();
+        });
+        grid.appendChild(cell);
+      }
+
+      // Day breakdown
+      const titleEl = document.getElementById("dayBreakdownTitle");
+      const totalEl = document.getElementById("dayBreakdownTotal");
+      const itemsEl = document.getElementById("dayBreakdownItems");
+
+      if (selectedHeatDay && dayBuckets[selectedHeatDay]) {
+        const b = dayBuckets[selectedHeatDay];
+        titleEl.textContent = `${formatMonthLabel(activeHistoryMonth)} · Day ${selectedHeatDay}`;
+        totalEl.textContent = fmtINR(b.total);
+        itemsEl.innerHTML = b.entries
+          .map(
+            (e) => `
+            <div class="flex items-center justify-between gap-2 bg-white rounded-xl px-2.5 py-2 border border-[#dfe6e2]">
+              <div class="min-w-0">
+                <div class="font-bold text-[#13201b] truncate">${escapeHtml(e.title)}</div>
+                ${e.note ? `<div class="text-[11px] text-[#5c6d66] truncate">${escapeHtml(e.note)}</div>` : ""}
+              </div>
+              <span class="font-extrabold text-[#13201b] tabular-nums shrink-0">${fmtINR(e.amount)}</span>
+            </div>
+          `
+          )
+          .join("");
+      } else if (selectedHeatDay) {
+        titleEl.textContent = `${formatMonthLabel(activeHistoryMonth)} · Day ${selectedHeatDay}`;
+        totalEl.textContent = "₹0";
+        itemsEl.innerHTML = `<div>No payments recorded on this day.</div>`;
+      } else {
+        titleEl.textContent = "Tap a day to inspect";
+        totalEl.textContent = "₹0";
+        itemsEl.innerHTML = `<div>Shaded dates show higher completed payment totals.</div>`;
+      }
+
+      // Ledger list
+      const ledgerList = document.getElementById("historyLedgerList");
+      document.getElementById("historyLedgerCount").textContent = String(items.length);
+      ledgerList.innerHTML = "";
+      if (!items.length) {
+        ledgerList.innerHTML = `<div class="rounded-2xl border border-dashed border-[#dfe6e2] bg-white p-5 text-center text-sm text-[#5c6d66]">No records for this month.</div>`;
+      } else {
+        items.forEach((item) => {
+          const row = document.createElement("div");
+          row.className = `rounded-2xl border border-[#dfe6e2] bg-white p-3.5 flex items-center justify-between gap-3 ${item.done ? "" : "opacity-60"}`;
+          row.innerHTML = `
+            <div class="min-w-0">
+              <div class="text-sm font-extrabold text-[#13201b] truncate">${escapeHtml(item.title)}</div>
+              <div class="text-xs text-[#5c6d66]">
+                ${item.done ? `Completed · Day ${item.paidDay || 1}` : "Pending"}
+                ${item.note ? ` · ${escapeHtml(item.note)}` : ""}
+              </div>
+            </div>
+            <div class="text-sm font-extrabold text-[#13201b] tabular-nums shrink-0">${fmtINR(item.amount)}</div>
+          `;
+          ledgerList.appendChild(row);
+        });
+      }
+    }
+
+    // Navigation buttons
+    document.getElementById("openPreviousBtn").addEventListener("click", () => {
+      const keys = getAvailableMonthKeys();
+      const prevIdx = Math.max(0, keys.indexOf(currentKey) - 1);
+      activeHistoryMonth = keys[prevIdx] || currentKey;
+      selectedHeatDay = null;
+      setView("history");
+    });
+
+    document.getElementById("backHomeBtn").addEventListener("click", () => setView("home"));
+
+    // Completion Confirmation Sheet
+    const confirmBackdrop = document.getElementById("confirmBackdrop");
+    function openConfirmSheet(item) {
+      pendingToggleId = item.id;
+      document.getElementById("confirmTitle").textContent = item.done
+        ? `Move "${item.title}" back to Pending?`
+        : `Confirm "${item.title}" as Completed?`;
+      document.getElementById("completionNoteInput").value = item.note || "";
+      confirmBackdrop.classList.remove("hidden");
+    }
+
+    function closeConfirmSheet() {
+      pendingToggleId = null;
+      confirmBackdrop.classList.add("hidden");
+    }
+
+    document.getElementById("cancelConfirmBtn").addEventListener("click", closeConfirmSheet);
+    document.getElementById("submitConfirmBtn").addEventListener("click", () => {
+      if (!pendingToggleId) return;
+      const note = document.getElementById("completionNoteInput").value.trim();
+      const nowDay = new Date().getDate();
+      cycles[currentKey] = getCurrentItems().map((item) => {
+        if (item.id !== pendingToggleId) return item;
+        const nextDone = !item.done;
+        return {
+          ...item,
+          done: nextDone,
+          note,
+          paidDay: nextDone ? (item.paidDay || nowDay) : null
+        };
+      });
+      saveCycles(cycles);
+      closeConfirmSheet();
+      renderHome();
+      showToast("Updated status");
+    });
+
+    // Ellipsis / Long-press Menu
+    const itemMenu = document.getElementById("itemMenu");
+    function openMenu(id, rect) {
+      menuTargetId = id;
+      const top = Math.min(window.innerHeight - 110, rect.bottom + 4);
+      const left = Math.max(12, Math.min(window.innerWidth - 164, rect.right - 148));
+      itemMenu.style.top = `${top}px`;
+      itemMenu.style.left = `${left}px`;
+      itemMenu.classList.remove("hidden");
+    }
+
+    function closeMenu() {
+      itemMenu.classList.add("hidden");
+    }
+
+    document.addEventListener("click", closeMenu);
+
+    document.getElementById("menuEditBtn").addEventListener("click", () => {
+      const target = getCurrentItems().find((i) => i.id === menuTargetId);
+      closeMenu();
+      if (target) openFormSheet(target);
+    });
+
+    document.getElementById("menuDeleteBtn").addEventListener("click", () => {
+      const id = menuTargetId;
+      closeMenu();
+      if (!id) return;
+      cycles[currentKey] = getCurrentItems().filter((i) => i.id !== id);
+      saveCycles(cycles);
+      renderHome();
+      showToast("Item deleted");
+    });
+
+    // Presets & Add/Edit Sheet
+    const presetContainer = document.getElementById("presetContainer");
+    PRESETS.forEach((preset) => {
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "text-xs font-semibold px-3 py-1.5 rounded-full bg-[#eef2f0] text-[#13201b] border border-[#dfe6e2] hover:bg-[#e6f4f1] transition";
+      chip.textContent = `+ ${preset.title}`;
+      chip.addEventListener("click", () => {
+        document.getElementById("titleInput").value = preset.title;
+        document.getElementById("amountInput").value = preset.amount;
+        document.getElementById("frequencyInput").value = preset.frequency;
+        document.getElementById("dueInput").value = preset.due;
+      });
+      presetContainer.appendChild(chip);
+    });
+
+    const formBackdrop = document.getElementById("formBackdrop");
+    function openFormSheet(item = null) {
+      document.getElementById("formTitle").textContent = item ? "Edit Item" : "Add Item";
+      document.getElementById("itemIdInput").value = item ? item.id : "";
+      document.getElementById("titleInput").value = item ? item.title : "";
+      document.getElementById("amountInput").value = item ? item.amount : "";
+      document.getElementById("frequencyInput").value = item ? item.frequency : "Monthly";
+      document.getElementById("dueInput").value = item ? item.due : "";
+      formBackdrop.classList.remove("hidden");
+    }
+
+    function closeFormSheet() {
+      formBackdrop.classList.add("hidden");
+    }
+
+    document.getElementById("openAddBtn").addEventListener("click", () => openFormSheet());
+    document.getElementById("closeFormBtn").addEventListener("click", closeFormSheet);
+    document.getElementById("cancelFormBtn").addEventListener("click", closeFormSheet);
+
+    document.getElementById("itemForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const id = document.getElementById("itemIdInput").value;
+      const title = document.getElementById("titleInput").value.trim();
+      if (!title) return;
+
+      const payload = {
+        title,
+        amount: Number(document.getElementById("amountInput").value || 0),
+        frequency: document.getElementById("frequencyInput").value,
+        due: document.getElementById("dueInput").value.trim()
+      };
+
+      const list = getCurrentItems();
+      if (id) {
+        cycles[currentKey] = list.map((item) => (item.id === id ? { ...item, ...payload } : item));
+        showToast("Item updated");
+      } else {
+        cycles[currentKey] = [{ id: String(Date.now()), ...payload, done: false, note: "", paidDay: null }, ...list];
+        showToast("Item added");
+      }
+
+      saveCycles(cycles);
+      closeFormSheet();
+      renderHome();
+    });
+
+    // Profile Sheet
+    const profileBackdrop = document.getElementById("profileBackdrop");
+    document.getElementById("openProfileBtn").addEventListener("click", () => {
+      const items = getCurrentItems();
+      const freqTotals = document.getElementById("freqTotals");
+      freqTotals.innerHTML = FREQUENCIES.map((freq) => {
+        const sum = items
+          .filter((i) => i.frequency === freq)
+          .reduce((acc, i) => acc + Number(i.amount || 0), 0);
+        return `
+          <div class="flex items-center justify-between py-3 text-sm">
+            <span class="font-semibold text-[#13201b]">${freq}</span>
+            <span class="font-extrabold text-[#0f766e] tabular-nums">${fmtINR(sum)}</span>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("storageStatusText").textContent = storageAvailable
+        ? "Persistence: localStorage (YYYY-MM cycles) active"
+        : "Persistence: In-memory fallback active";
+
+      profileBackdrop.classList.remove("hidden");
+    });
+
+    const closeProfileSheet = () => profileBackdrop.classList.add("hidden");
+    document.getElementById("closeProfileBtn").addEventListener("click", closeProfileSheet);
+    document.getElementById("closeProfileBtnBottom").addEventListener("click", closeProfileSheet);
+
+    document.getElementById("resetDefaultsBtn").addEventListener("click", () => {
+      cycles = buildSeededCycles();
+      saveCycles(cycles);
+      closeProfileSheet();
+      if (activeView === "history") renderHistory();
+      else renderHome();
+      showToast("Defaults restored");
+    });
+
+    // Backdrop dismissal
+    [confirmBackdrop, formBackdrop, profileBackdrop].forEach((backdrop) => {
+      backdrop.addEventListener("click", (e) => {
+        if (e.target === backdrop) backdrop.classList.add("hidden");
+      });
+    });
+
+    renderHome();
+  </script>
+</body>
+</html>
